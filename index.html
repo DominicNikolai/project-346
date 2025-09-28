@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project 346</title>
+    <meta name="google" content="notranslate" />
+    <link rel="shortcut icon" href="assets/favicon.webp" type="image/x-icon" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+
+    <script>
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+
+      // Set canvas size
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      // Color palette
+      const colors = [
+        '#FF6B6B',
+        '#4ECDC4',
+        '#45B7D1',
+        '#FDCB6E',
+        '#6C5CE7',
+        '#FFA07A'
+      ];
+
+      // Utility functions
+      function random(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function randomColor() {
+        return colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      // Drawing functions
+      function drawCircle(x, y, radius, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function drawLine(x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      function drawCurve(
+        startX,
+        startY,
+        endX,
+        endY,
+        controlX,
+        controlY,
+        color,
+        width
+      ) {
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(controlX, controlY, endX, endY);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      function drawTriangle(x1, y1, x2, y2, x3, y3, color) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineTo(x3, y3);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      // Generate background
+      function generateBackground() {
+        const gradient = ctx.createLinearGradient(
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        );
+        gradient.addColorStop(0, randomColor());
+        gradient.addColorStop(1, randomColor());
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Generate shapes
+      function generateShapes() {
+        const numShapes = 100;
+
+        for (let i = 0; i < numShapes; i++) {
+          const shapeType = Math.floor(random(0, 4));
+          const color = randomColor();
+
+          switch (shapeType) {
+            case 0: // Circle
+              drawCircle(
+                random(0, canvas.width),
+                random(0, canvas.height),
+                random(5, 50),
+                color
+              );
+              break;
+            case 1: // Line
+              drawLine(
+                random(0, canvas.width),
+                random(0, canvas.height),
+                random(0, canvas.width),
+                random(0, canvas.height),
+                color,
+                random(1, 5)
+              );
+              break;
+            case 2: // Curve
+              drawCurve(
+                random(0, canvas.width),
+                random(0, canvas.height),
+                random(0, canvas.width),
+                random(0, canvas.height),
+                random(0, canvas.width),
+                random(0, canvas.height),
+                color,
+                random(1, 5)
+              );
+              break;
+            case 3: // Triangle
+              drawTriangle(
+                random(0, canvas.width),
+                random(0, canvas.height),
+                random(0, canvas.width),
+                random(0, canvas.height),
+                random(0, canvas.width),
+                random(0, canvas.height),
+                color
+              );
+              break;
+          }
+        }
+      }
+
+      // Apply texture
+      function applyTexture() {
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const noise = random(-20, 20);
+          data[i] = Math.max(0, Math.min(255, data[i] + noise));
+          data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + noise));
+          data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + noise));
+        }
+
+        ctx.putImageData(imageData, 0, 0);
+      }
+
+      // Generate painting
+      function generatePainting() {
+        generateBackground();
+        generateShapes();
+        applyTexture();
+      }
+
+      // Initial generation
+      generatePainting();
+    </script>
+  </body>
+</html>
